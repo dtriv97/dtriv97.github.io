@@ -1,8 +1,21 @@
+import fs from 'fs';
 import path from 'path';
 import type { IncomingMessage, ServerResponse } from 'http';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { handleContactSubmission, type ContactPayload } from './lib/contactHandler.js';
+
+const packageJson = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')
+) as { version?: string };
+
+const appVersion = packageJson.version ?? '0.0.0';
+const buildDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Pacific/Auckland',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+}).format(new Date());
 
 const readJsonBody = (req: IncomingMessage): Promise<ContactPayload> =>
   new Promise((resolve, reject) => {
@@ -59,6 +72,10 @@ export default defineConfig({
       },
     },
   ],
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+    __BUILD_DATE__: JSON.stringify(buildDate),
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

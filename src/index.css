@@ -1432,16 +1432,20 @@ main {
   color: var(--text);
 }
 
-.contact-signoff {
-  margin: clamp(2.5rem, 6vw, 3.5rem) 0 0;
+.contact-footer {
+  margin-top: clamp(2.5rem, 6vw, 3.5rem);
   padding-top: clamp(1.75rem, 4vw, 2.25rem);
   border-top: 1px solid var(--surface-border);
-  font-size: 0.9375rem;
+}
+
+.deploy-version {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
   color: var(--text-muted);
+  opacity: 0.55;
   text-align: center;
-  text-wrap: pretty;
-  max-width: 36rem;
-  margin-inline: auto;
 }
 
 .scroll-to-top {

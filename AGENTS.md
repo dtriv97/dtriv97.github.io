@@ -23,6 +23,12 @@ This repo is a single-page React + TypeScript portfolio built with Vite (see `RE
 - Build: `npm run build` (runs `npm run typecheck` then `vite build`, output `dist/`)
 - Preview production build: `npm run preview`
 
+### Versioning & deployments
+
+- The production site displays a version tagline centered in the footer in the format `v{Major}.{Min}.{Dev} on DD/MM/YYYY`.
+- The version number is sourced from `package.json` (`"version"`) and the build date is injected automatically at build time in `vite.config.ts` (`__APP_VERSION__` and `__BUILD_DATE__`).
+- **Per-deployment version bump rule:** The version must be incremented on every deployment. Before committing/pushing a deployment to production (`master`), **always ask the user** whether the release is a **Major** (`X.0.0`), **Minor** (`X.Y.0`), or **Dev** (`X.Y.Z`) increment, then update `package.json` (and `package-lock.json`) before deploying.
+
 ### Notes
 
 - `tsconfig.node.json` uses `NodeNext` module resolution for `api/`, `lib/`, and `vite.config.ts`, enforcing explicit `.js` extensions on relative ESM imports required by Vercel's Node.js ESM runtime.

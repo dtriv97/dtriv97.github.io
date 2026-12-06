@@ -151,9 +151,11 @@ export const Contact = () => {
         </div>
       </div>
 
-      <p className="contact-signoff">
-        Thanks for stopping by — if something here resonated, I&apos;d love to hear from you.
-      </p>
+      <footer className="contact-footer">
+        <p className="deploy-version">
+          v{__APP_VERSION__} on {__BUILD_DATE__}
+        </p>
+      </footer>
     </Section>
   );
 };
