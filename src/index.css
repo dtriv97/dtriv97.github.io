@@ -375,24 +375,40 @@ main {
   animation: heroPan 22s ease-in-out infinite alternate;
 }
 
+/* Hero stack: kicker at top, name/copy centered; rule dividers (former layout 2). */
 .hero-overlay {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   width: 100%;
   max-width: 36rem;
   margin: 0 auto;
-  padding: 2rem var(--page-padding) calc(var(--nav-dock-height) + var(--nav-dock-gap) + 2rem);
+  padding: clamp(1.25rem, 4vw, 2rem) var(--page-padding)
+    calc(var(--nav-dock-height) + var(--nav-dock-gap) + 2rem);
   text-align: center;
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+
+/* Top rule fills this parent (shrink-wrapped to kicker); not the full text column. */
+.hero-kicker-block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  margin-bottom: 1.6rem;
 }
 
 .hero-kicker {
-  margin: 0 0 0.5rem;
+  margin: 0;
+  flex-shrink: 0;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -401,8 +417,38 @@ main {
   animation: fadeUp 700ms ease both;
 }
 
+.hero-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: inherit;
+  padding-block: 1.5rem;
+}
+
+.hero-cluster {
+  width: 100%;
+}
+
+.hero-greeting {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 2.1vw, 1.125rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: rgb(255 255 255 / 88%);
+  line-height: 1.3;
+  opacity: 1;
+}
+
+/* Use forwards (not both) so a delayed/failed animation cannot leave the greeting at opacity 0. */
+.hero-section.is-animated .hero-greeting {
+  animation: fadeUp 850ms ease forwards;
+  animation-delay: 40ms;
+}
+
 .hero-overlay h1 {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 7vw, 4rem);
   font-weight: 700;
@@ -423,6 +469,7 @@ main {
 .hero-copy {
   margin: 0;
   font-size: clamp(1rem, 2.2vw, 1.125rem);
+  font-weight: 400;
   color: var(--hero-text-muted);
   line-height: 1.65;
   max-width: 38ch;
@@ -435,41 +482,9 @@ main {
   animation-delay: 160ms;
 }
 
-.hero-section.is-animated .hero-tagline {
-  animation: fadeUp 900ms ease both;
-  animation-delay: 240ms;
-}
-
 .hero-section.is-animated .hero-actions {
   animation: fadeUp 1100ms ease both;
-  animation-delay: 320ms;
-}
-
-.hero-tagline {
-  margin: 1.25rem 0 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--hero-text-muted);
-  letter-spacing: 0.04em;
-  min-height: 1.5rem;
-}
-
-.hero-tagline-prefix {
-  color: var(--hero-text-muted);
-}
-
-.hero-tagline-rotator {
-  display: inline-grid;
-  min-width: 11.5ch;
-  vertical-align: bottom;
-}
-
-.hero-tagline-word {
-  grid-area: 1 / 1;
-  display: inline-block;
-  color: var(--accent);
-  text-transform: lowercase;
-  animation: taglineIn 480ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: 240ms;
 }
 
 .hero-actions {
@@ -478,6 +493,32 @@ main {
   gap: 0.75rem;
   margin-top: 1.75rem;
   justify-content: center;
+}
+
+.hero-rule {
+  display: block;
+  border: 0;
+  height: 1.5px;
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+  background: rgb(255 255 255 / 28%);
+}
+
+.hero-rule-top {
+  width: 100%;
+  align-self: stretch;
+  margin-top: 1.1rem;
+  margin-bottom: 0;
+}
+
+.hero-rule-mid {
+  width: 100%;
+  align-self: stretch;
+  margin-top: 1.15rem;
+  margin-bottom: 1.15rem;
+  background: var(--accent);
+  opacity: 0.85;
 }
 
 /* —— Sections —— */
@@ -1470,9 +1511,26 @@ main {
     align-items: flex-start;
   }
 
+  .hero-main {
+    align-items: flex-start;
+  }
+
+  .hero-cluster {
+    width: 100%;
+  }
+
   .hero-copy {
     margin-inline: 0;
     max-width: none;
+  }
+
+  .hero-kicker-block {
+    margin-inline: 0;
+  }
+
+  .hero-rule {
+    margin-left: 0;
+    margin-right: auto;
   }
 
   .hero-actions {
@@ -1677,18 +1735,6 @@ main {
   }
 }
 
-@keyframes taglineIn {
-  from {
-    opacity: 0;
-    transform: scale(0.25);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0);
-  }
-}
 
 @keyframes navLinkIn {
   from {
