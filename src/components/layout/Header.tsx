@@ -1,161 +1,113 @@
-import { CSSProperties, MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { navItems, sectionThemes } from '@/data/navigation';
-import { KeyboardShortcuts } from '@/components/ui/KeyboardShortcuts';
-import { useFocusTrap } from '@/hooks/useFocusTrap';
+import { MouseEvent } from 'react';
+import { navItems } from '@/data/navigation';
 import { useKeyboardNav } from '@/hooks/useKeyboardNav';
-import { useRafScroll } from '@/hooks/useRafScroll';
 import { useScrollSpy } from '@/hooks/useScrollSpy';
 import { scrollToSection } from '@/lib/scrollTo';
+
+const dockItems = navItems.filter((item) => item.id !== 'home');
+const leftDockItems = dockItems.slice(0, Math.ceil(dockItems.length / 2));
+const rightDockItems = dockItems.slice(Math.ceil(dockItems.length / 2));
+
+const SectionIcon = ({ id }: { id: (typeof dockItems)[number]['id'] }) => {
+  switch (id) {
+    case 'about':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="nav-icon">
+          <path
+            fill="currentColor"
+            d="M12 12a4.25 4.25 0 1 0-4.25-4.25A4.25 4.25 0 0 0 12 12Zm0 1.75c-3.55 0-6.75 1.78-6.75 4.25V19.5h13.5v-1.5c0-2.47-3.2-4.25-6.75-4.25Z"
+          />
+        </svg>
+      );
+    case 'experience':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="nav-icon">
+          <path
+            fill="currentColor"
+            d="M9 3.75h6A1.75 1.75 0 0 1 16.75 5.5V7h2.5A1.75 1.75 0 0 1 21 8.75v9.5A1.75 1.75 0 0 1 19.25 20H4.75A1.75 1.75 0 0 1 3 18.25v-9.5A1.75 1.75 0 0 1 4.75 7H7.25V5.5A1.75 1.75 0 0 1 9 3.75Zm0 1.5a.25.25 0 0 0-.25.25V7h6.5V5.5a.25.25 0 0 0-.25-.25H9Z"
+          />
+        </svg>
+      );
+    case 'projects':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="nav-icon">
+          <path
+            fill="currentColor"
+            d="M4.75 4.75h6.5v6.5h-6.5zm8 0h6.5v6.5h-6.5zm-8 8h6.5v6.5h-6.5zm8 0h6.5v6.5h-6.5z"
+          />
+        </svg>
+      );
+    case 'contact':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="nav-icon">
+          <path
+            fill="currentColor"
+            d="M4.75 5.5h14.5A1.75 1.75 0 0 1 21 7.25v9.5A1.75 1.75 0 0 1 19.25 18.5H4.75A1.75 1.75 0 0 1 3 16.75v-9.5A1.75 1.75 0 0 1 4.75 5.5Zm.6 1.5 6.28 4.7a.75.75 0 0 0 .9 0l6.28-4.7Zm13.15 1.54-5.84 4.38a2.25 2.25 0 0 1-2.72 0L4.5 8.54v8.21c0 .14.11.25.25.25h14.5a.25.25 0 0 0 .25-.25Z"
+          />
+        </svg>
+      );
+    default:
+      return null;
+  }
+};
 
 export const Header = () => {
   const sectionIds = navItems.map((item) => item.id);
   const { active: activeId, setActive: setActiveId } = useScrollSpy(sectionIds);
-  const [open, setOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const menuToggleRef = useRef<HTMLButtonElement>(null);
-  const mobileNavRef = useRef<HTMLElement>(null);
 
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  const syncScroll = useCallback(() => {
-    setScrolled(window.scrollY > 40);
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    setScrollProgress(scrollable > 0 ? window.scrollY / scrollable : 0);
-  }, []);
-
-  useRafScroll(syncScroll);
-
-  useFocusTrap(mobileNavRef, menuToggleRef, open);
-
-  const showShortcuts = useCallback(() => setShortcutsOpen(true), []);
-  const hideShortcuts = useCallback(() => setShortcutsOpen(false), []);
-
-  useKeyboardNav({
-    helpOpen: shortcutsOpen,
-    onShowHelp: showShortcuts,
-    onHideHelp: hideShortcuts,
-    setActiveId,
-  });
-
-  useEffect(() => {
-    const onEsc = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-
-    window.addEventListener('keydown', onEsc);
-    return () => window.removeEventListener('keydown', onEsc);
-  }, []);
-
-  useEffect(() => {
-    document.body.classList.toggle('menu-open', open);
-    return () => document.body.classList.remove('menu-open');
-  }, [open]);
+  useKeyboardNav({ setActiveId });
 
   const onNavigate = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     event.preventDefault();
     setActiveId(id);
     scrollToSection(id);
-    setOpen(false);
   };
 
-  const activeTheme = sectionThemes[activeId as keyof typeof sectionThemes] ?? 'dark';
-  const headerContext = scrolled && activeTheme === 'light' ? 'light' : 'dark';
-
   return (
-    <>
-      <header
-        className={`site-header theme-dark ${scrolled ? 'is-scrolled' : ''} header-context--${headerContext}`}
-      >
+    <header className="site-header">
+      <nav className="nav-dock" aria-label="Main navigation">
+        {leftDockItems.map((item) => (
+          <a
+            key={item.id}
+            href={`#${item.id}`}
+            className={`nav-link ${activeId === item.id ? 'active' : ''}`}
+            onClick={(event) => onNavigate(event, item.id)}
+            aria-label={item.label}
+            aria-current={activeId === item.id ? 'page' : undefined}
+            title={item.label}
+          >
+            <SectionIcon id={item.id} />
+            <span className="nav-link-label">{item.label}</span>
+          </a>
+        ))}
+
         <a
-          className="brand"
+          className={`brand ${activeId === 'home' ? 'active' : ''}`}
           href="#home"
           onClick={(event) => onNavigate(event, 'home')}
           aria-label="Go to home section"
+          aria-current={activeId === 'home' ? 'page' : undefined}
         >
-          <img src="/logo.png" alt="Dhairya Trivedi logo" width={160} height={36} decoding="async" />
+          <span className="brand-initials" aria-hidden="true">
+            DT
+          </span>
         </a>
 
-        <nav className="nav" aria-label="Main navigation">
-          {navItems.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={`nav-link ${activeId === item.id ? 'active' : ''}`}
-              onClick={(event) => onNavigate(event, item.id)}
-              aria-current={activeId === item.id ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="header-actions">
-          <button
-            type="button"
-            className="shortcuts-trigger"
-            onClick={() => setShortcutsOpen((prev) => !prev)}
-            aria-label="Keyboard shortcuts"
-            aria-expanded={shortcutsOpen}
-            aria-controls="keyboard-shortcuts"
-          >
-            <kbd>?</kbd>
-          </button>
-
-          <button
-            ref={menuToggleRef}
-            type="button"
-            className={`menu-toggle ${open ? 'is-open' : ''}`}
-            onClick={() => setOpen((prev) => !prev)}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-        </div>
-
-        <div
-          className="scroll-progress"
-          style={{ transform: `scaleX(${scrollProgress})` }}
-          aria-hidden="true"
-        />
-      </header>
-
-      <KeyboardShortcuts open={shortcutsOpen} onClose={hideShortcuts} />
-
-      <button
-        type="button"
-        className={`mobile-nav-backdrop ${open ? 'is-visible' : ''}`}
-        aria-hidden={!open}
-        tabIndex={-1}
-        onClick={() => setOpen(false)}
-      />
-
-      <nav
-        ref={mobileNavRef}
-        id="mobile-nav"
-        className={`mobile-nav ${open ? 'is-open' : ''}`}
-        aria-label="Mobile navigation"
-        aria-modal={open}
-        role="dialog"
-      >
-        {navItems.map((item, index) => (
+        {rightDockItems.map((item) => (
           <a
-            key={`${item.id}-mobile`}
+            key={item.id}
             href={`#${item.id}`}
-            className={`mobile-nav-link ${activeId === item.id ? 'active' : ''}`}
-            style={{ '--nav-stagger': `${index * 60}ms` } as CSSProperties}
+            className={`nav-link ${activeId === item.id ? 'active' : ''}`}
             onClick={(event) => onNavigate(event, item.id)}
+            aria-label={item.label}
             aria-current={activeId === item.id ? 'page' : undefined}
-            tabIndex={open ? undefined : -1}
+            title={item.label}
           >
-            {item.label}
+            <SectionIcon id={item.id} />
+            <span className="nav-link-label">{item.label}</span>
           </a>
         ))}
       </nav>
-    </>
+    </header>
   );
 };

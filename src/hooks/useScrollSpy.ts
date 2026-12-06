@@ -1,15 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
-const getHeaderOffset = () => {
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--header-height');
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : 72;
-};
-
 const resolveActiveSection = (ids: string[]) => {
   const scrollY = window.scrollY;
-  const offset = getHeaderOffset();
-  const probe = scrollY + offset + 96;
+  const probe = scrollY + Math.min(160, window.innerHeight * 0.28);
 
   const docBottom = document.documentElement.scrollHeight - window.innerHeight - 8;
   if (scrollY >= docBottom) {

@@ -9,39 +9,13 @@ const isTypingTarget = (target: EventTarget | null) => {
 };
 
 type UseKeyboardNavOptions = {
-  onShowHelp: () => void;
-  onHideHelp: () => void;
-  helpOpen: boolean;
   setActiveId: (id: string) => void;
 };
 
-export const useKeyboardNav = ({
-  onShowHelp,
-  onHideHelp,
-  helpOpen,
-  setActiveId,
-}: UseKeyboardNavOptions) => {
+export const useKeyboardNav = ({ setActiveId }: UseKeyboardNavOptions) => {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
-
-      if (event.key === 'Escape' && helpOpen) {
-        event.preventDefault();
-        onHideHelp();
-        return;
-      }
-
-      if (event.key === '?' || (event.key === '/' && event.shiftKey)) {
-        event.preventDefault();
-        if (helpOpen) {
-          onHideHelp();
-        } else {
-          onShowHelp();
-        }
-        return;
-      }
-
-      if (helpOpen) return;
 
       const item = navItems.find((entry) => entry.shortcut === event.key);
       if (!item) return;
@@ -53,5 +27,5 @@ export const useKeyboardNav = ({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [helpOpen, onHideHelp, onShowHelp, setActiveId]);
+  }, [setActiveId]);
 };
