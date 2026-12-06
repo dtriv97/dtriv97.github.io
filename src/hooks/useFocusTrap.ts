@@ -12,6 +12,7 @@ export const useFocusTrap = (
     if (!active || !containerRef.current) return;
 
     const container = containerRef.current;
+    const returnFocusElement = returnFocusRef.current;
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
     const getFocusable = () =>
@@ -21,7 +22,7 @@ export const useFocusTrap = (
 
     const focusFirst = () => {
       const focusable = getFocusable();
-      (focusable[0] ?? returnFocusRef.current)?.focus();
+      (focusable[0] ?? returnFocusElement)?.focus();
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -51,7 +52,7 @@ export const useFocusTrap = (
 
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      (returnFocusRef.current ?? previouslyFocused)?.focus();
+      (returnFocusElement ?? previouslyFocused)?.focus();
     };
   }, [active, containerRef, returnFocusRef]);
 };
