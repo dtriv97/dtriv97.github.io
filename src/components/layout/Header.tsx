@@ -1,6 +1,8 @@
-import { MouseEvent } from 'react';
+import { CSSProperties, MouseEvent, useCallback, useRef, useState } from 'react';
 import { navItems } from '@/data/navigation';
 import { useKeyboardNav } from '@/hooks/useKeyboardNav';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { useRafScroll } from '@/hooks/useRafScroll';
 import { useScrollSpy } from '@/hooks/useScrollSpy';
 import { scrollToSection } from '@/lib/scrollTo';
 
@@ -54,6 +56,29 @@ const SectionIcon = ({ id }: { id: (typeof dockItems)[number]['id'] }) => {
 export const Header = () => {
   const sectionIds = navItems.map((item) => item.id);
   const { active: activeId, setActive: setActiveId } = useScrollSpy(sectionIds);
+  const headerRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [dockSlidePx, setDockSlidePx] = useState(0);
+
+  const syncDockSlide = useCallback(() => {
+    const header = headerRef.current;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    if (!header || scrollable <= 0) {
+      setDockSlidePx(0);
+      return;
+    }
+
+    const dockHeight = header.offsetHeight;
+    // Account for bottom gap so ~50% of the glass dock remains in-view at max scroll.
+    const bottomGap = Number.parseFloat(getComputedStyle(header).bottom) || 0;
+    const maxSlide = dockHeight * 0.5 + bottomGap;
+    const range = Math.max(dockHeight * 1.5 + bottomGap, 120);
+    const distanceFromBottom = scrollable - window.scrollY;
+    const progress = Math.min(1, Math.max(0, 1 - distanceFromBottom / range));
+    setDockSlidePx(progress * maxSlide);
+  }, []);
+
+  useRafScroll(syncDockSlide);
 
   useKeyboardNav({ setActiveId });
 
@@ -63,8 +88,17 @@ export const Header = () => {
     scrollToSection(id);
   };
 
+  const headerStyle = {
+    '--dock-slide': `${dockSlidePx}px`,
+    ...(prefersReducedMotion ? { transition: 'none' } : null),
+  } as CSSProperties;
+
   return (
-    <header className="site-header">
+    <header
+      ref={headerRef}
+      className="site-header"
+      style={headerStyle}
+    >
       <nav className="nav-dock" aria-label="Main navigation">
         {leftDockItems.map((item) => (
           <a
