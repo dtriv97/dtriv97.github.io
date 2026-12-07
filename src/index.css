@@ -151,7 +151,7 @@ main {
   bottom: var(--nav-dock-gap);
   width: var(--nav-dock-width);
   min-height: var(--nav-dock-height);
-  transform: translateX(-50%) translateY(var(--dock-slide));
+  transform: translate3d(-50%, var(--dock-slide), 0);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -311,7 +311,8 @@ main {
 /* —— Hero —— */
 .hero-section {
   position: relative;
-  min-height: 100dvh;
+  min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
   display: flex;
   align-items: stretch;
@@ -347,6 +348,13 @@ main {
   width: 112%;
   background: image-set(url('/hero-bg.webp') type('image/webp'), url('/hero-bg.jpg') type('image/jpeg'))
     center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 84%,
+    rgb(0 0 0 / 45%) 94%,
+    transparent 100%
+  );
   mask-image: linear-gradient(
     to bottom,
     #000 0%,
@@ -362,6 +370,13 @@ main {
   inset: 0;
   background: var(--hero-scrim);
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 82%,
+    rgb(0 0 0 / 55%) 93%,
+    transparent 100%
+  );
   mask-image: linear-gradient(
     to bottom,
     #000 0%,
@@ -385,10 +400,11 @@ main {
   width: 100%;
   max-width: 36rem;
   margin: 0 auto;
-  padding: clamp(1.25rem, 4vw, 2rem) var(--page-padding)
+  padding: max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-top, 0px)) var(--page-padding)
     calc(var(--nav-dock-height) + var(--nav-dock-gap) + 2rem);
   text-align: center;
-  min-height: 100dvh;
+  min-height: 100vh;
+  min-height: 100svh;
   box-sizing: border-box;
 }
 
